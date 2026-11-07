@@ -30,10 +30,10 @@ export function useRootRef<T extends HTMLElement>(ref: ForwardedRef<T>) {
 }
 
 export function useFocusLayer(root: RefObject<HTMLElement | null>, {
-  open, trap, rank, titleId, modal = false, onClose, restoreRef,
+  open, trap, rank, titleId, modal = false, onClose, restoreRef, sessionKey,
 }: {
   open: boolean; trap: boolean; rank: number; titleId?: string; modal?: boolean;
-  onClose: () => void; restoreRef?: RefObject<HTMLButtonElement | null>;
+  onClose: () => void; restoreRef?: RefObject<HTMLElement | null>; sessionKey?: string | number;
 }) {
   const callback = useRef(onClose);
   const origin = useRef<HTMLElement | null>(null);
@@ -105,6 +105,6 @@ export function useFocusLayer(root: RefObject<HTMLElement | null>, {
         else if (destination?.isConnected) destination.focus();
       }
     };
-  }, [open, trap, rank, titleId, modal, root, restoreRef]);
+  }, [open, trap, rank, titleId, modal, root, restoreRef, sessionKey]);
   return () => top()?.node === root.current;
 }

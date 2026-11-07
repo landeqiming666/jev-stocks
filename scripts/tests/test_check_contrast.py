@@ -41,6 +41,13 @@ class ParseTests(unittest.TestCase):
         css = ":root{--a:#111111;} [data-x]{--a:#222222;}"
         self.assertEqual(cc.parse_tokens(css)["--a"], "#111111")
 
+    def test_dark_theme_overrides_only_explicit_colors(self) -> None:
+        css = ':root{--paper:#FFFFFF;--ink:#111111;} :root[data-theme="dark"]{--paper:#111111;}'
+        self.assertEqual(cc.parse_tokens(css, "dark"), {"--paper": "#111111", "--ink": "#111111"})
+
+    def test_dark_theme_requires_explicit_override(self) -> None:
+        self.assertEqual(cc.parse_tokens(":root{--paper:#FFFFFF;}", "dark"), {})
+
 
 class CheckTests(unittest.TestCase):
     def write_tokens(self, text: str) -> Path:

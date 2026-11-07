@@ -7,6 +7,7 @@ import { PageFrame } from "./PageFrame";
 import { StartupFailure } from "./StartupFailure";
 import { StatusBar } from "./StatusBar";
 import { TopBar } from "./TopBar";
+import { ConfigurationNoticeContext } from "./configuration-notice";
 
 export function AppShell({ children, onRetry, globalFeedback = false }: { children: ReactNode; onRetry?: () => void; globalFeedback?: boolean }) {
   const { route } = useRoute();
@@ -33,7 +34,7 @@ export function AppShell({ children, onRetry, globalFeedback = false }: { childr
         </div>}
         {ui.sourceDegraded && <div className="l-notice" role="status">{common.sourceDegraded}</div>}
       </div>
-      {boot.status === "ready" ? children : <PageFrame>
+      {boot.status === "ready" ? <ConfigurationNoticeContext value={!!unconfigured && route !== "settings"}>{children}</ConfigurationNoticeContext> : <PageFrame>
         {boot.status === "failed" ? <StartupFailure error={boot.error} onRetry={onRetry} /> :
           <p className="l-startup" role="status">{common.starting}</p>}
       </PageFrame>}

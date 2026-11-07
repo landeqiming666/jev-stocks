@@ -12,7 +12,7 @@ import "./evidence.css";
 
 export const NOTE_MAX = 200;
 export interface EvidenceDrawerProps {
-  decisionId: string | null; overlay: boolean; onClose: () => void;
+  decisionId: string | null; overlay: boolean; phase?: "open" | "closing"; onExited?: () => void; sessionKey?: number; onClose: () => void;
   onAct: (action: ActionType, note: string | null) => Promise<void>; onReopen: () => Promise<void>;
 }
 export function safeEvidenceUrl(value: string): boolean {
@@ -24,7 +24,7 @@ export function safeEvidenceUrl(value: string): boolean {
 export function EvidenceDrawer(props: EvidenceDrawerProps) {
   return props.decisionId ? <EvidenceSession key={props.decisionId} {...props} decisionId={props.decisionId} /> : null;
 }
-function EvidenceSession({ decisionId, overlay, onClose, onAct, onReopen }: EvidenceDrawerProps & { decisionId: string }) {
+function EvidenceSession({ decisionId, overlay, phase = "open", onExited, sessionKey, onClose, onAct, onReopen }: EvidenceDrawerProps & { decisionId: string }) {
   const client = useAppStore(state => state.client);
   const [detail, setDetail] = useState<DecisionDetail | null>(null), [error, setError] = useState<RpcError | null>(null);
   const [attempt, setAttempt] = useState(0), [note, setNote] = useState(""), [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ function EvidenceSession({ decisionId, overlay, onClose, onAct, onReopen }: Evid
   }, [detail, titleId]);
   const normalized = note.trim(), tooLong = Array.from(normalized).length > NOTE_MAX;
   async function submit(action: ActionType | "reopen") {
-    if (locked.current || tooLong || !detail) return;
+    if (phase === "closing" || locked.current || tooLong || !detail) return;
     locked.current = true; setBusy(true); setActionError(false);
     try { if (action === "reopen") await onReopen(); else await onAct(action, normalized || null); }
     catch { if (active.current) setActionError(true); }
@@ -68,7 +68,7 @@ function EvidenceSession({ decisionId, overlay, onClose, onAct, onReopen }: Evid
     } catch { notifyToast("error", today.linkBlocked); }
   }
   const processed = detail?.action && detail.action.action !== "reopen";
-  return <Drawer open overlay={overlay} titleId={titleId} onClose={onClose}>
+  return <Drawer open overlay={overlay} phase={phase} onExited={onExited} sessionKey={sessionKey} titleId={titleId} onClose={onClose}>
     <div className="c-drawer__head"><div className="u-grow">{detail && <><VerdictChip kind={detail.relation} /><Probability value={detail.headline} /></>}</div>
       <Button variant="icon" icon="x" aria-label={today.close} onClick={onClose} /></div>
     <div className="c-drawer__body">
@@ -77,28 +77,28 @@ function EvidenceSession({ decisionId, overlay, onClose, onAct, onReopen }: Evid
       {error && <Banner tone="danger" text={error.code === "NOT_FOUND" ? today.decisionNotFound : today.decisionLoadFailed}
         action={error.code !== "NOT_FOUND" ? <Button onClick={() => setAttempt(n => n + 1)}>{today.retry}</Button> : undefined} />}
       {detail && <>
-        <section className="c-drawer__sec"><h3>{today.disclosure}</h3><dl className="c-kv">
+        <section className="c-drawer__sec c-drawer__meta"><h3>{today.disclosure}</h3><dl className="c-kv">
           <dt>{today.title}</dt><dd>{detail.event.title}</dd><dt>{today.form}</dt><dd>{detail.event.formType}</dd>
           <dt>{today.published}</dt><dd>{formatDateTime(detail.event.publishedAt)}</dd><dt>{today.file}</dt><dd>{today.fileParts[detail.evidence.filePart as keyof typeof today.fileParts] ?? detail.evidence.filePart}</dd>
         </dl>{/^us:0009990/.test(detail.event.eventId) ? <p className="c-note">{today.demoEvidence}</p> : <>
           {safeEvidenceUrl(detail.event.url) ? <a className="c-link" href={detail.event.url} target="_blank" rel="noopener noreferrer"
             onClick={event => { event.preventDefault(); void openExternal(); }}>{today.external} ↗</a> : <Button variant="text" onClick={() => { void openExternal(); }}>{today.external}</Button>}
           <p className="c-note">{today.externalDomain}</p></>}</section>
-        <section className="c-drawer__sec"><h3>{today.passage}</h3><EvidenceText evidence={detail.evidence} titleOnly={detail.contentStatus === "title_only"} /></section>
         <section className="c-drawer__sec"><h3>{today.yourThesis}</h3><blockquote className="c-quote">{detail.thesisStatement}</blockquote>
           <p className="u-small u-text-2">{detail.killCondition ? today.killCondition + detail.killCondition : today.noKillCondition}</p>
           {detail.thesisCurrentVersion > detail.thesisVersion && <p className="c-note">{today.updatedVersion(detail.thesisVersion, detail.thesisCurrentVersion)}</p>}</section>
+        <section className="c-drawer__sec"><h3>{today.passage}</h3><EvidenceText evidence={detail.evidence} titleOnly={detail.contentStatus === "title_only"} /></section>
         <section className="c-drawer__sec"><h3>{today.probability}</h3><ProbabilityBars probabilities={detail.probabilities} /></section>
         <p className="c-note">{today.engines[detail.engine]} · {detail.modelId} · {today.questionSet} {detail.questionSetVersion}</p>
       </>}
     </div>
     {detail && <div className="c-drawer__foot">{actionError && <Banner tone="danger" text={today.actionFailed} />}
       {processed ? <><p>{today.processedLabel}<strong>{today.actions[detail.action!.action]}</strong>{detail.action!.note ? ` · ${detail.action!.note}` : ""} · {formatDateTime(detail.action!.actedAt)}</p>
-        <Button disabled={busy} onClick={() => { void submit("reopen"); }}>{today.actions.reopen}</Button></> : <>
+        <Button disabled={busy || phase === "closing"} onClick={() => { void submit("reopen"); }}>{today.actions.reopen}</Button></> : <>
         <Field id={noteId} label={today.note} error={tooLong ? today.noteTooLong : undefined} count={{ value: Array.from(normalized).length, max: NOTE_MAX }}>
-          <Input value={note} onChange={event => setNote(event.target.value)} placeholder={today.notePlaceholder} disabled={busy} /></Field>
+          <Input value={note} onChange={event => setNote(event.target.value)} placeholder={today.notePlaceholder} disabled={busy || phase === "closing"} /></Field>
         <div className="c-drawer__actions">{(["still_valid", "revise", "exit_intent", "ignore"] as const).map(action => <Button key={action}
-          variant={action === "still_valid" ? "primary" : action === "ignore" ? "text" : "secondary"} disabled={busy || tooLong}
+          variant={action === "still_valid" ? "primary" : "secondary"} disabled={busy || tooLong || phase === "closing"}
           onClick={() => { void submit(action); }}>{today.actions[action]}</Button>)}</div>
       </>}
     </div>}

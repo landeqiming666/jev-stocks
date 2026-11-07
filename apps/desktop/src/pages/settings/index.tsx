@@ -8,6 +8,7 @@ import { BudgetSection } from "./BudgetSection";
 import { PrivacySection } from "./PrivacySection";
 import { DemoSection } from "./DemoSection";
 import { AboutSection } from "./AboutSection";
+import { AppearanceSection } from "./AppearanceSection";
 import "./settings.css";
 
 export default function SettingsPage() {
@@ -16,6 +17,7 @@ export default function SettingsPage() {
   return <PageFrame><div className="p-settings">
     <header className="p-settings__head"><h1>{text.title}</h1>
       <Button disabled={!!state.busy} loading={state.loading} onClick={() => void state.refresh()}>{text.refresh}</Button></header>
+    <AppearanceSection />
     {state.error && <Banner tone="danger" text={state.error} action={<Button disabled={!!state.busy} onClick={() => void state.refresh()}>{text.retry}</Button>} />}
     {available ? <>
       {(!state.secretStatus!.jevKey || !state.settings!.secContactEmail) && <Banner tone="info" text={text.configuration} />}

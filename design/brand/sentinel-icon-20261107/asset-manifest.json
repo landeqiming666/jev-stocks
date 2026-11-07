@@ -1,0 +1,200 @@
+[
+  {
+    "file": "dark/icon-128.png",
+    "format": "PNG",
+    "dimensions": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "bytes": 7139,
+    "sha256": "c33db4bf45c01a070098b6fbbd8d8ab13a982b43795f694f72516e5cd6c39682"
+  },
+  {
+    "file": "dark/icon-16.png",
+    "format": "PNG",
+    "dimensions": [
+      16,
+      16
+    ],
+    "mode": "RGBA",
+    "bytes": 699,
+    "sha256": "97452de984bc5c26da582f6be4c27e97fa9aac8c541d0b8a093637209948fb48"
+  },
+  {
+    "file": "dark/icon-256.png",
+    "format": "PNG",
+    "dimensions": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bytes": 18356,
+    "sha256": "2036e47ebe934000f267e1b7b34673510b51a5a2d5c937dcec67966d2006a6be"
+  },
+  {
+    "file": "dark/icon-32.png",
+    "format": "PNG",
+    "dimensions": [
+      32,
+      32
+    ],
+    "mode": "RGBA",
+    "bytes": 1541,
+    "sha256": "1d734890acd992205237b22f3482ae7abed5f904616cb41d34cd5fced3fc70c7"
+  },
+  {
+    "file": "dark/icon-512.png",
+    "format": "PNG",
+    "dimensions": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "bytes": 53716,
+    "sha256": "d5c0d65f276918aff9a153b2a8984a8ff739566637afcec85eb5daff75d153d9"
+  },
+  {
+    "file": "dark/icon-64.png",
+    "format": "PNG",
+    "dimensions": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "bytes": 3173,
+    "sha256": "e803efae06ea0eb5d75b7396305abcd075b6d321d8f2b53e4a8a3e9ef501d299"
+  },
+  {
+    "file": "light/icon-128.png",
+    "format": "PNG",
+    "dimensions": [
+      128,
+      128
+    ],
+    "mode": "RGBA",
+    "bytes": 12217,
+    "sha256": "44f7e4e5e4126683ad753220418161147570f8fd70fe8811d053d97f5a078a6d"
+  },
+  {
+    "file": "light/icon-16.png",
+    "format": "PNG",
+    "dimensions": [
+      16,
+      16
+    ],
+    "mode": "RGBA",
+    "bytes": 702,
+    "sha256": "53275af2f2f58fd2539f869a725e67d65cc99ca2f9968090aa603e275936015d"
+  },
+  {
+    "file": "light/icon-256.png",
+    "format": "PNG",
+    "dimensions": [
+      256,
+      256
+    ],
+    "mode": "RGBA",
+    "bytes": 35927,
+    "sha256": "953b41f6118c2e8d7ceeda05667324de7ee159047ac86445e816ec2d96ddfc71"
+  },
+  {
+    "file": "light/icon-32.png",
+    "format": "PNG",
+    "dimensions": [
+      32,
+      32
+    ],
+    "mode": "RGBA",
+    "bytes": 1691,
+    "sha256": "676d1444d6c962f968828dd6c91cd136c9a3ac7cf741cf8221f106ec28d05307"
+  },
+  {
+    "file": "light/icon-512.png",
+    "format": "PNG",
+    "dimensions": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "bytes": 112883,
+    "sha256": "ff038b111896399b644052f50b95e9ddf87b22074fa87def471a2ee96946a7b4"
+  },
+  {
+    "file": "light/icon-64.png",
+    "format": "PNG",
+    "dimensions": [
+      64,
+      64
+    ],
+    "mode": "RGBA",
+    "bytes": 4322,
+    "sha256": "9f8697e27813f8ad4c7979c4fd00d0ad9879a591f4653a5bf2045926b0d502ba"
+  },
+  {
+    "file": "sentinel-dark-1024.png",
+    "format": "PNG",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA",
+    "bytes": 138664,
+    "sha256": "ab9749490604f5199ecc478b1c658445befc8436b2568f94065a39b937c0adf0"
+  },
+  {
+    "file": "sentinel-dark.icns",
+    "format": "ICNS",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA",
+    "bytes": 278092,
+    "sha256": "c070b117be8812aec1e2329a2847cd16f2635ffcdcf8193637f2e4ff42c312ed"
+  },
+  {
+    "file": "sentinel-generated-master.png",
+    "format": "JPEG",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 100137,
+    "sha256": "ea44d6e0163f3c5a98c935fa4b43c6419fb43655a37f32fbea00455c19a8b2b4"
+  },
+  {
+    "file": "sentinel-light-1024.png",
+    "format": "PNG",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA",
+    "bytes": 320592,
+    "sha256": "62b5d302805e8f7fd2bd7f0b24970a59273c61889ee14c5d1b3dbdf267d0f283"
+  },
+  {
+    "file": "sentinel-light-dark-preview.png",
+    "format": "PNG",
+    "dimensions": [
+      1440,
+      880
+    ],
+    "mode": "RGB",
+    "bytes": 167115,
+    "sha256": "8cd1a1210beebc56f77f792574ff6021cde1555da03f7496076d429c681e3654"
+  },
+  {
+    "file": "sentinel-light.icns",
+    "format": "ICNS",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "mode": "RGBA",
+    "bytes": 612234,
+    "sha256": "5e04201c7bb535df24edb421c81dc3a0e3d88f50cda5124bc41f63ce0a46c148"
+  }
+]

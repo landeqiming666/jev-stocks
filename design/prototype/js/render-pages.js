@@ -16,31 +16,32 @@
   /* ---------- 外壳 ---------- */
   pages.shell = function (c) {
     var st = c.status, boot = c.boot, platform = c.platform || 'macos';
-    var market = '美股 ' + MARKET_STATE[st.marketState] + (st.nextOpenAt && st.marketState !== 'open' ? ' · 下次开盘 ' + F.dateTime(st.nextOpenAt) : '');
-    var top = '<header class="l-top" data-tauri-drag-region><span class="l-top__brand">投资逻辑哨兵</span><span class="l-top__market">' + esc(market) + '</span><span class="l-top__spacer"></span>' +
-      (st.offline ? ui.tag('离线', 'warn', 'wifi-off') : '') + ui.engine({ active: boot.engine.active, modelId: boot.engine.modelId, state: c.engineState || st.engine.state }) + '</header>';
+    var market = '美股 ' + MARKET_STATE[st.marketState] + (st.nextOpenAt && st.marketState === 'closed' ? ' · 下次开盘 ' + F.dateTime(st.nextOpenAt) : '');
+    var active = st.engine.active, configured = st.engine.state !== 'unconfigured';
+    var badge = !active || !configured ? '引擎未配置' : (active === 'jevdb' ? 'JEVDB 加速' : 'Jev 直连') + ' · ' + boot.engine.modelId + (st.engine.state === 'degraded' ? ' · 已降级' : '');
+    var top = '<header class="l-top"><span class="l-top__brand"><img class="l-top__mark l-top__mark--light" src="../../apps/desktop/src/assets/brand/sentinel-light.png" alt="" width="28" height="28"><img class="l-top__mark l-top__mark--dark" src="../../apps/desktop/src/assets/brand/sentinel-dark.png" alt="" width="28" height="28">投资逻辑哨兵</span><span class="l-top__market">' + esc(market) + '</span><span class="l-top__spacer"></span><span class="l-preview">界面预览 · 示例数据</span>' +
+      (st.offline ? '<span class="c-tag c-tag--warn">离线</span>' : '') + '<span class="c-engine"><span class="u-small">示例引擎 · </span>' + esc(badge) + '</span></header>';
     var nav = '<nav class="l-nav" aria-label="主导航">' + NAV.map(function (n) {
       var on = n.id === c.route;
       return '<a class="l-nav__item' + (on ? ' is-active' : '') + '" href="#/' + n.id + '"' + (on ? ' aria-current="page"' : '') + ' title="' + n.label + '" aria-label="' + n.label + '">' + icon(n.icon, 20) + '<span class="l-nav__label">' + n.label + '</span></a>';
-    }).join('') + '<span class="l-nav__spacer"></span>' +
-      '<a class="l-nav__item' + (c.route === 'settings' ? ' is-active' : '') + '" href="#/settings"' + (c.route === 'settings' ? ' aria-current="page"' : '') + ' title="设置" aria-label="设置">' + icon('settings', 20) + '<span class="l-nav__label">设置</span></a></nav>';
-    var statusBits = ['数据截至 ' + F.date(c.dataAsOf), c.lastScanAt ? '最近扫描 ' + F.time(c.lastScanAt) : '尚未扫描',
-      '今日 ' + F.tokens(st.budget.usedTokens) + ' / ' + F.tokens(st.budget.limitTokens) + ' tokens'];
-    var status = '<footer class="l-status">' + statusBits.map(esc).join('<span class="l-status__sep" aria-hidden="true">·</span>') + '<span class="l-status__spacer"></span>' +
-      (c.scanning ? '<span>' + esc(c.scanning) + '</span>' : '<span>仅记录与提醒，不构成投资建议</span>') + '</footer>';
-    var drawerOpen = !!c.drawer;
-    return '<div class="l-app" data-platform="' + platform + '" data-route="' + c.route + '" data-ready="true">' + top + nav +
-      '<div class="l-body"><div class="l-content"><div class="l-banners">' + (c.banners || []).join('') + '</div>' +
-      '<main class="l-main" id="main"><div class="l-main__inner' + '">' + c.main + '</div></main></div>' +
-      (drawerOpen ? c.drawer : '') + '<div class="l-scrim" data-action="drawer-close"' + (drawerOpen ? '' : ' hidden') + '></div></div>' + status +
-      (c.toasts && c.toasts.length ? '<div class="c-toast-stack">' + c.toasts.join('') + '</div>' : '') + '</div>';
+    }).join('') + '<span class="l-nav__spacer"></span><a class="l-nav__item' + (c.route === 'settings' ? ' is-active' : '') + '" href="#/settings" title="设置" aria-label="设置">' + icon('settings', 20) + '<span class="l-nav__label">设置</span></a></nav>';
+    var statusBits = ['数据截至 <span class="u-mono">' + F.date(c.route === 'today' ? c.inboxAsOf : c.dataAsOf) + '</span>', '最近成功扫描 <span class="u-mono">' + (c.lastScanAt ? F.time(c.lastScanAt) : '未知') + '</span>', '今日用量 <span class="u-mono">' + F.tokens(st.budget.usedTokens) + ' / ' + F.tokens(st.budget.limitTokens) + ' tokens</span>'];
+    var status = '<footer class="l-status">' + statusBits.map(function (x) { return '<span>' + x + '</span>'; }).join('<span class="l-status__sep" aria-hidden="true">·</span>') + '<span class="l-status__spacer"></span><span class="l-status__disclaimer">仅记录与提醒，不构成投资建议。</span></footer>';
+    var drawerOpen = !!c.drawer, overlay = drawerOpen && window.innerWidth < 1200;
+    var panel = drawerOpen && !overlay ? '<aside class="l-drawer" aria-label="证据">' + c.drawer + '</aside><div class="l-scrim" aria-hidden="true"></div>' : '';
+    var floating = overlay ? '<div class="l-scrim c-drawer-scrim" data-action="drawer-close" aria-hidden="true"></div>' + c.drawer.replace('class="c-drawer"', 'class="c-drawer c-drawer--overlay"').replace('aria-modal="false"', 'aria-modal="true"') : '';
+    var page = '<div class="l-content' + (drawerOpen && !overlay ? ' has-drawer' : '') + '"><main class="l-main" id="main"><div class="l-main__inner">' + c.main + '</div></main>' + panel + '</div>';
+    var banners = (c.banners || []).join('');
+    if (c.route === 'today') page = '<div class="p-today-frame">' + (banners ? '<div class="l-banners p-today-alerts">' + banners + '</div>' : '') + page + floating + '</div>';
+    else page = '<div class="l-banners">' + banners + '</div>' + page + floating;
+    return '<div class="l-app" data-platform="' + platform + '" data-route="' + c.route + '" data-ready="true">' + top + nav + '<div class="l-body"><div class="l-page"><div class="c-feedback-frame"><div class="c-feedback-page">' + page + '</div></div></div></div>' + status + '</div>';
   };
 
   /* ---------- 今日 ---------- */
   function cardActions(d, openMenu) {
     var id = d.decisionId;
     return '<footer class="c-decision__actions">' +
-      ui.button('查看原文', { variant: 'secondary', action: 'drawer-open', arg: id }) +
+      ui.button('查看原文', { variant: 'primary', action: 'drawer-open', arg: id }) +
       ui.button('仍然成立', { variant: 'secondary', action: 'act', arg: id + ':still_valid' }) +
       ui.button('修正逻辑', { variant: 'secondary', action: 'act', arg: id + ':revise' }) +
       ui.iconButton('more-horizontal', '更多处理方式', { action: 'menu-toggle', arg: 'menu-' + id, expanded: openMenu ? 'true' : 'false', 'aria-controls': 'menu-' + id, haspopup: 'menu' }) +
@@ -50,13 +51,13 @@
     var e = d.evidence, prefix = '';
     if (d.contentStatus === 'title_only') { prefix = '仅依据标题：'; }
     else if (e.kind === 'passage') { prefix = '未能定位到单句：'; }
-    return '<p class="c-decision__evidence"><span class="c-decision__label">证据：</span>' + esc(prefix) + esc(e.text) + '</p>';
+    return '<p class="c-decision__evidence"><span class="c-decision__evidence-text"><span class="c-decision__label">证据：</span>' + esc(prefix) + esc(e.text) + '</span></p>';
   }
   pages.decisionCard = function (d, o) {
     o = o || {};
     var ins = d.instrument;
     var stale = d.thesisCurrentVersion > d.thesisVersion;
-    return '<article class="c-card c-decision" aria-labelledby="t-' + d.decisionId + '">' +
+    return '<article class="c-card c-decision" data-selected="' + (!!o.selected) + '" aria-labelledby="t-' + d.decisionId + '">' +
       '<header class="c-decision__head">' + ui.market(ins.market) +
       '<h3 class="c-decision__title" id="t-' + d.decisionId + '"><span class="u-mono">' + esc(ins.symbol) + '</span> <span class="c-decision__name">' + esc(ins.name) + '</span></h3>' +
       ui.verdict(d.relation) + ui.prob(d.headline) + (stale ? '<span class="c-decision__flag">' + ui.tag('逻辑已更新', 'info') + '</span>' : '') + '</header>' +
@@ -107,10 +108,10 @@
       return '<section class="p-today p-today--empty">' + head(null) + progress + ui.empty({ display: true, title: '今天没有需要处理的变化', text: st2 }) + unc + processed + '</section>';
     }
     var shown = inbox.items.slice(0, 5), rest = inbox.items.slice(5);
-    var list = '<div class="p-today__list">' + shown.map(function (d) { return pages.decisionCard(d, { menuOpen: c.openMenu === d.decisionId }); }).join('') + '</div>' +
+    var list = '<div class="p-today__list">' + shown.map(function (d) { return pages.decisionCard(d, { menuOpen: c.openMenu === d.decisionId, selected: c.selectedId === d.decisionId }); }).join('') + '</div>' +
       (rest.length ? groupBlock('其余 ' + rest.length + ' 条', rest.length, '<div class="p-today__list">' + rest.map(function (d) { return pages.decisionCard(d); }).join('') + '</div>', false).replace('（' + rest.length + '）', '') : '');
-    var unc2 = inbox.uncertain.length ? groupBlock('系统拿不准的 ' + inbox.uncertain.length + ' 条', inbox.uncertain.length, '<div class="p-today__list">' + inbox.uncertain.map(function (d) { return pages.decisionCard(d, { menuOpen: c.openMenu === d.decisionId }); }).join('') + '</div>', c.openUncertain).replace('（' + inbox.uncertain.length + '）', '') : '';
-    return '<section class="p-today">' + head('今天有 ' + s.pendingCount + ' 件事需要你看一眼') + progress + list + unc2 + processed + '</section>';
+    var unc2 = inbox.uncertain.length ? groupBlock('系统拿不准的 ' + inbox.uncertain.length + ' 条', inbox.uncertain.length, '<div class="p-today__list">' + inbox.uncertain.map(function (d) { return pages.decisionCard(d, { menuOpen: c.openMenu === d.decisionId, selected: c.selectedId === d.decisionId }); }).join('') + '</div>', c.openUncertain).replace('（' + inbox.uncertain.length + '）', '') : '';
+    return '<section class="p-today">' + head('今天有 ' + s.pendingCount + ' 件事需要你看一眼') + progress + list + unc2 + processed + '<div class="p-today__refresh">' + ui.button('刷新', { variant: 'text', icon: 'refresh-cw', action: 'noop' }) + '</div></section>';
   };
 
   /* ---------- 证据抽屉 ---------- */
@@ -129,13 +130,13 @@
     var isDemo = /^us:0009990/.test(ev.eventId);
     var note = d.contentStatus === 'title_only' ? '仅依据标题判定' : e.kind === 'passage' ? '未能定位到单句，以下为整段原文' : '';
     var head = ui.verdict(d.relation) + ui.prob(d.headline);
-    var body = '<div><h2 class="c-drawer__title" id="drawer-title" tabindex="-1"><span class="u-mono">' + esc(ins.symbol) + '</span> · ' + esc(ins.name) + '</h2></div>' +
-      '<section class="c-drawer__sec"><h3>披露</h3>' + ui.kv([['标题', ev.title], ['类型', ev.formType], ['发布时间', F.dateTime(ev.publishedAt)], ['来源文件', FILE_PART[e.filePart] || e.filePart]]) +
+    var body = '<h2 class="c-drawer__title" id="drawer-title" tabindex="-1"><span class="u-mono">' + esc(ins.symbol) + '</span> · ' + esc(ins.name) + '</h2>' +
+      '<section class="c-drawer__sec c-drawer__meta"><h3>披露</h3>' + ui.kv([['标题', ev.title], ['类型', ev.formType], ['发布时间', F.dateTime(ev.publishedAt)], ['来源文件', FILE_PART[e.filePart] || e.filePart]]) +
       (isDemo ? '<p class="c-note">这是演示数据，没有真实原文。</p>' : '<a class="c-link" href="' + esc(ev.url) + '" rel="noopener" data-action="open-external" data-arg="' + esc(ev.url) + '">在 SEC 查看原文' + icon('external-link') + '</a><p class="c-note">将用系统浏览器打开 www.sec.gov</p>') + '</section>' +
-      '<section class="c-drawer__sec"><h3>原文段落</h3>' + (note ? '<p class="c-note">' + esc(note) + '</p>' : '') + '<p class="c-passage">' + passageHtml(e) + '</p></section>' +
       '<section class="c-drawer__sec"><h3>你的逻辑</h3><blockquote class="c-quote">' + esc(d.thesisStatement) + '</blockquote>' +
       (d.killCondition ? '<p class="u-small u-text-2">失效条件：' + esc(d.killCondition) + '</p>' : '<p class="u-small u-muted">未设置失效条件</p>') +
       (d.thesisCurrentVersion > d.thesisVersion ? '<p class="u-small u-muted">判定时是第 ' + d.thesisVersion + ' 版，你已将逻辑更新到第 ' + d.thesisCurrentVersion + ' 版。</p>' : '') + '</section>' +
+      '<section class="c-drawer__sec"><h3>原文段落</h3>' + (note ? '<p class="c-note">' + esc(note) + '</p>' : '') + '<p class="c-passage">' + passageHtml(e) + '</p></section>' +
       '<section class="c-drawer__sec"><h3>概率</h3>' + ui.barlist(PROB_ROWS.map(function (r) {
         var v = d.probabilities[r[0]];
         return { label: r[1], value: v, fraction: v, text: F.prob(v) };
@@ -150,7 +151,7 @@
         '<div class="c-drawer__actions">' + ui.button('仍然成立', { variant: 'primary', action: 'act', arg: d.decisionId + ':still_valid' }) +
         ui.button('修正逻辑', { variant: 'secondary', action: 'act', arg: d.decisionId + ':revise' }) +
         ui.button('准备卖出', { variant: 'secondary', action: 'act', arg: d.decisionId + ':exit_intent' }) +
-        ui.button('忽略', { variant: 'text', action: 'act', arg: d.decisionId + ':ignore' }) + '</div>';
+        ui.button('忽略', { variant: 'secondary', action: 'act', arg: d.decisionId + ':ignore' }) + '</div>';
     }
     return ui.drawer({ head: head, body: body, foot: foot });
   };

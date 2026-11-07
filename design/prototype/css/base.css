@@ -1,6 +1,7 @@
 /* 重置、排版、焦点环。 */
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body, #root { margin: 0; height: 100%; }
+html { background: var(--paper); color-scheme: light; }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -48,3 +49,8 @@ summary { list-style: none; }
 .u-row { display: flex; align-items: center; gap: var(--space-2); }
 .u-row--between { justify-content: space-between; }
 .u-grow { flex: 1 1 auto; min-width: 0; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) var(--paper); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

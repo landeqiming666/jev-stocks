@@ -19,7 +19,7 @@ for (const [width, height] of [[1280, 820], [1024, 700]] as const) {
       const expected = await prototype.screenshot({ animations: "disabled" });
       const path = info.snapshotPath(`${state}-${width}.png`);
       await mkdir(dirname(path), { recursive: true }); await writeFile(path, expected);
-      await page.goto(`/test-results/u02.html#/today?${query}`);
+      await page.goto(`/e2e/ui-refresh/today.html#/today?${query}`);
       await page.locator('.p-today[data-ready="true"]').waitFor();
       if (state === "drawer-overturn") await page.locator("mark").waitFor();
       await page.evaluate(async () => { await document.fonts.ready; (document.activeElement as HTMLElement)?.blur(); });

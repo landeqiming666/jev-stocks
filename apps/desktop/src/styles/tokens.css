@@ -1,6 +1,4 @@
-/* 设计令牌。docs/03-界面设计规范.md 第 2 节是规范，本文件是它的落地。
-   规则：所有颜色只在这里定义（第一个 :root 块）；其他 CSS 不得出现十六进制颜色。
-   scripts/check_contrast.py 只读这个块里的十六进制颜色。 */
+/* 浅色令牌位于第一个 :root；深色令牌集中在同文件的 dark override。 */
 :root {
   /* 基底 */
   --paper:        #FAF8F3;
@@ -71,10 +69,49 @@
 
   /* 动效 */
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --dur-in: 180ms;  --dur-out: 140ms;  --dur-drawer: 200ms;
+  --dur-in: 140ms;  --dur-out: 120ms;  --dur-drawer: 200ms;
 
   /* 布局尺寸 */
   --top-h: 56px;  --nav-w: 68px;  --status-h: 28px;  --drawer-w: 400px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1B1D22;
+  --surface: #24272D;
+  --surface-2: #2C3037;
+  --ink: #EDEAE3;
+  --ink-2: #B8BDC7;
+  --muted: #989FA9;
+  --line: #3A3F48;
+  --line-strong: #737C8C;
+  --on-ink: #1B1D22;
+
+  --accent: #EA8065;
+  --accent-text: #FFAB96;
+  --accent-ink: #1B1D22;
+  --accent-soft: #382925;
+  --focus-ring: #FF9B83;
+
+  --verdict-over: #FF9F98; --verdict-over-bg: #432927;
+  --verdict-weak: #F0C17C; --verdict-weak-bg: #3C3123;
+  --verdict-hold: #82D3AA; --verdict-hold-bg: #20392E;
+  --verdict-none: #B8BDC7; --verdict-none-bg: #33373F;
+  --verdict-unsure: #A9C8F5; --verdict-unsure-bg: #27364B;
+
+  --ok: #82D3AA;
+  --warn: #F0C17C; --warn-bg: #3C3123;
+  --danger: #FF9F98; --danger-bg: #432927;
+  --info: #A9C8F5; --info-bg: #27364B;
+
+  --up: #82D3AA;
+  --down: #FF9F98;
+  --heat-neg: #597FAB;
+  --heat-zero: #24272D;
+  --heat-pos: #BA614F;
+
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, .32), 0 1px 2px rgba(0, 0, 0, .24);
+  --scrim: rgba(0, 0, 0, .42);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,3 +120,6 @@
 
 [data-market="us"] { --up: #1E7A5A; --down: #C0392B; }
 [data-market="cn"], [data-market="hk"] { --up: #C0392B; --down: #1E7A5A; }
+:root[data-theme="dark"][data-market="us"] { --up: #82D3AA; --down: #FF9F98; }
+:root[data-theme="dark"][data-market="cn"],
+:root[data-theme="dark"][data-market="hk"] { --up: #FF9F98; --down: #82D3AA; }

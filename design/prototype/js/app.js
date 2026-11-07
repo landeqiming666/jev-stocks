@@ -59,7 +59,14 @@
     'row-toggle': function (arg) { P.runtime.expanded = P.runtime.expanded === arg ? null : arg; go({ state: 'default' }); },
     'tab': function (arg) { P.runtime.tab = arg; render(); },
     'segment': function (arg) {
-      var a = arg.split(':'); P.runtime[a[0]] = a[1]; render();
+      var a = arg.split(':'); P.runtime[a[0]] = a[1];
+      if (a[0] === 'appearance') {
+        try { localStorage.setItem('sentinel.ui.theme.v1', a[1]); } catch (error) { /* Preview remains usable without storage. */ }
+        var dark = a[1] === 'dark' || (a[1] === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      }
+      render();
     },
     'toggle-table': function () { P.runtime.table = !P.runtime.table; render(); },
     'run-open': function (arg) { go({ state: 'detail' }); },

@@ -20,7 +20,11 @@
   background: var(--paper);
   min-width: 0;
 }
-.l-top__brand { font-weight: 600; font-size: 15px; white-space: nowrap; }
+.l-top__brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; font-size: 15px; white-space: nowrap; }
+.l-top__mark { display: block; flex: none; }
+.l-top__mark--dark { display: none; }
+:root[data-theme="dark"] .l-top__mark--dark { display: block; }
+:root[data-theme="dark"] .l-top__mark--light { display: none; }
 .l-top__market { color: var(--ink-2); font-size: var(--text-small-size); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .l-top__spacer { flex: 1 1 auto; }
 
@@ -39,11 +43,14 @@
   height: 56px;
   color: var(--ink-2);
   font-size: var(--text-small-size); line-height: 16px;
+  margin-inline: 6px;
+  border-radius: var(--radius-input);
+  transition: background 120ms var(--ease), color 120ms var(--ease);
 }
 .l-nav__item:hover { background: var(--surface-2); text-decoration: none; }
 .l-nav__item.is-active { color: var(--accent-text); background: var(--accent-soft); }
 .l-nav__item.is-active::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent);
+  content: ""; position: absolute; left: -6px; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; background: var(--accent);
 }
 
 /* 主体：左侧内容（横幅 + 主区）+ 右侧抽屉 */
@@ -99,7 +106,7 @@
 .l-body { flex-direction: column; }
 .l-content { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
 .l-page { display: flex; flex: 1 1 auto; min-width: 0; min-height: 0; animation: page-in var(--dur-in) var(--ease); }
-.l-content.has-drawer .l-drawer { animation: drawer-in var(--dur-drawer) var(--ease); overflow: auto; }
+.l-content.has-drawer .l-drawer { overflow: hidden; }
 @media (min-width: 1200px) {
   .l-content.has-drawer { grid-template-columns: minmax(0, 1fr) var(--drawer-w); }
 }
@@ -118,5 +125,5 @@
 .l-action--secondary { background: var(--surface); color: var(--ink-2); border-color: var(--line-strong); }
 .l-status { gap: var(--space-3); }
 .l-status__disclaimer { overflow: hidden; text-overflow: ellipsis; }
-@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes drawer-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }

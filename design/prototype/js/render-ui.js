@@ -180,8 +180,8 @@
 
   /* ---- 抽屉外壳 ---- */
   ui.drawer = function (o) {
-    return '<aside class="l-drawer c-drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" id="drawer">' +
+    return '<div class="c-drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" id="drawer">' +
       '<div class="c-drawer__head"><div class="u-grow">' + (o.head || '') + '</div>' + ui.iconButton('x', '关闭', { action: 'drawer-close' }) + '</div>' +
-      '<div class="c-drawer__body">' + o.body + '</div>' + (o.foot ? '<div class="c-drawer__foot">' + o.foot + '</div>' : '') + '</aside>';
+      '<div class="c-drawer__body">' + o.body + '</div>' + (o.foot ? '<div class="c-drawer__foot">' + o.foot + '</div>' : '') + '</div>';
   };
 })(window.Proto = window.Proto || {});

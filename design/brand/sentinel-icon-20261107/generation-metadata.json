@@ -1,0 +1,12 @@
+{
+  "provider": "https://www.codeok.cc/v1",
+  "model": "grok-imagine-image-quality",
+  "files": [
+    "sentinel-generated-master.png"
+  ],
+  "generation_count": 1,
+  "usage": {
+    "cost_in_usd_ticks": 400000000
+  },
+  "source": "api-imagegen provider helper"
+}

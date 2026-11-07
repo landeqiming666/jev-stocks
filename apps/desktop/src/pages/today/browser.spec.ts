@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
+import { mkdir } from "node:fs/promises";
 
-const route = (query = "state=pending") => `/test-results/u02.html#/today?${query}`;
+const route = (query = "state=pending") => `/e2e/ui-refresh/today.html#/today?${query}`;
 test("screenshots_required_four_states_at_1280_and_1024", async ({ page }) => {
+  await mkdir(resolve("../../.dev-data/validation/ui-r01/current/screenshots"), { recursive: true });
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [width, height] of [[1280, 820], [1024, 700]] as const) {
@@ -16,7 +18,7 @@ test("screenshots_required_four_states_at_1280_and_1024", async ({ page }) => {
       }
       if (state === "scan_failed") await expect(page.locator(".p-today-alerts .c-banner--danger")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: resolve("../../docs/wp/status", `U-02-${state}-${width}.png`), animations: "disabled" });
+      await page.screenshot({ path: resolve("../../.dev-data/validation/ui-r01/current/screenshots", `U-02-${state}-${width}.png`), animations: "disabled" });
     }
   }
   expect(errors).toEqual([]);

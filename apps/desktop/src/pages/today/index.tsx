@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navigate } from "../../app/events";
 import { formatDateTime } from "../../app/format";
 import { useAppStore } from "../../app/store";
@@ -15,6 +15,8 @@ import { TodayHeader } from "./TodayHeader";
 import { deriveTodayState, sortDecisions } from "./state";
 import { useInbox } from "./useInbox";
 import { useScanControl } from "./useScanControl";
+import { useDrawerPresence } from "../../components/ui/drawer-presence";
+import { ConfigurationNoticeContext } from "../../shell/configuration-notice";
 import "./today.css";
 
 export const DRAWER_PUSH_BP = 1200;
@@ -53,8 +55,11 @@ function TodayContent({ client, boot, previewState, previewDecision }: {
   client: RpcClient; boot: Bootstrap; previewState?: string; previewDecision?: string;
 }) {
   const inbox = useInbox(client);
+  const shellOwnsConfigurationNotice = useContext(ConfigurationNoticeContext);
   const scan = useScanControl(client, ["running", "queued"].includes(inbox.inbox?.lastScan?.status ?? "") ? inbox.inbox!.lastScan!.runId : null);
   const [selected, setSelected] = useState<string | null>(previewDecision ?? null);
+  const reduceMotion = useReducedMotion();
+  const presence = useDrawerPresence(selected, reduceMotion, 160);
   const [overlay, setOverlay] = useState(() => window.innerWidth < DRAWER_PUSH_BP);
   const [focus, setFocus] = useState<{ id: string; action?: string } | null>(null);
   const active = useRef(true), opener = useRef<string | null>(null), pageFocused = useRef(false);
@@ -66,9 +71,9 @@ function TodayContent({ client, boot, previewState, previewDecision }: {
     return () => { active.current = false; media.removeEventListener("change", change); };
   }, []);
   useEffect(() => {
-    useAppStore.getState().setDrawerOpen(selected !== null);
-    return () => useAppStore.getState().setDrawerOpen(false);
-  }, [selected]);
+    useAppStore.getState().setDrawerOpen(presence.renderedId !== null);
+  }, [presence.renderedId]);
+  useEffect(() => () => useAppStore.getState().setDrawerOpen(false), []);
   useEffect(() => {
     if (previewState === "scanning" && import.meta.env.VITE_RPC === "mock" && "injectNotification" in client) (client as MockRpcClient).injectNotification("scan.progress");
   }, [client, previewState]);
@@ -83,12 +88,12 @@ function TodayContent({ client, boot, previewState, previewDecision }: {
     return () => controller.abort();
   }, [client, inbox.inbox?.lastScan?.runId, inbox.inbox?.lastScan?.status]);
   useLayoutEffect(() => {
-    if (!focus) return;
+    if (!focus || presence.renderedId) return;
     const heading = document.getElementById(`t-${focus.id}`);
     const target = focus.action ? heading?.closest("article")?.querySelector<HTMLElement>(`[data-action="${focus.action}"]`) : heading;
     const visible = target && !target.closest("details:not([open])");
     (visible ? target : document.querySelector<HTMLElement>(".p-today h1"))?.focus({ preventScroll: true });
-  }, [focus]);
+  }, [focus, presence.renderedId]);
   const close = useCallback(() => {
     setSelected(null);
     if (opener.current) setFocus({ id: opener.current, action: "open" });
@@ -130,23 +135,29 @@ function TodayContent({ client, boot, previewState, previewDecision }: {
   const empty = !!data && !pending && !data.uncertain.length && !!data.lastScan;
   const title = loading ? today.loading : !data ? today.page : pending ? today.pending(pending) : data.uncertain.length ? today.uncertainOnly : empty ? undefined : today.page;
   useLayoutEffect(() => {
-    if (!loading && inbox.state !== "loading" && !selected && !pageFocused.current) {
+    if (!loading && inbox.state !== "loading" && !presence.renderedId && !pageFocused.current) {
       const heading = document.querySelector<HTMLElement>(".p-today h1");
       if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); pageFocused.current = true; }
     }
-  }, [loading, inbox.state, selected]);
-  const drawer = <EvidenceDrawer decisionId={selected} overlay={overlay} onClose={close}
-    onAct={(action, note) => actOn(selected!, action, note ?? undefined)} onReopen={() => reopen(selected!)} />;
+  }, [loading, inbox.state, presence.renderedId]);
+  const renderedDecision = presence.renderedId;
+  const drawer = renderedDecision ? <EvidenceDrawer decisionId={renderedDecision} overlay={overlay}
+    phase={presence.phase === "closing" ? "closing" : "open"}
+    sessionKey={presence.epoch}
+    onExited={() => presence.finishExit(presence.epoch)}
+    onClose={close} onAct={async (action, note) => {
+      if (presence.phase !== "closing") await actOn(renderedDecision, action, note ?? undefined);
+    }} onReopen={() => presence.phase === "closing" ? Promise.resolve() : reopen(renderedDecision)} /> : null;
   return <div className="p-today-frame">
     {!loading && data?.lastScan?.status === "failed" && <div className="l-banners p-today-alerts"><Banner tone="danger" text={data.lastScan.error?.message ?? today.scanFailedHelp}
       action={<Button disabled={!!scan.runId || scan.conflict || !boot.configured.jevKey || !boot.configured.secEmail || boot.offline || data.dataStatus.offline} onClick={() => { void scan.start(); }}>{today.retry}</Button>} /></div>}
-    <PageFrame asideOpen={!!selected && !overlay} aside={drawer} asideLabel={today.evidence}>
+    <PageFrame asideOpen={!!renderedDecision && !overlay} aside={drawer} asideLabel={today.evidence} closing={presence.phase === "closing"}>
     <section className="p-today" data-ready={!loading && inbox.state !== "loading"} data-state={loading ? "loading" : state}>
       <TodayHeader boot={boot} inbox={data} title={title} start={scan.start} cancel={scan.cancel}
         running={!!scan.runId} starting={scan.starting} cancelling={scan.cancelling} conflict={scan.conflict} loading={loading} />
       {loading ? <Skeleton rows={3} /> : <>
         {inbox.error && <Banner tone="danger" text={today.loadFailed} action={<Button onClick={() => { void inbox.refresh(); }}>{today.retry}</Button>} />}
-        {state === "unconfigured" && <Banner tone="info" text={today.configRequired} action={<Button onClick={() => navigate("settings")}>{today.goSettings}</Button>} />}
+        {state === "unconfigured" && !shellOwnsConfigurationNotice && <Banner tone="info" text={today.configRequired} action={<Button onClick={() => navigate("settings")}>{today.goSettings}</Button>} />}
         {(boot.offline || data?.dataStatus.offline) && <p className="c-note">{today.cachedResults}</p>}
         {previewState === "engine_fallback" && <Banner tone="info" text={today.engineFallback} />}
         {scan.progress && <div className="p-today__scan"><Card><strong>{today.scanning}</strong><p className="c-note">{scan.progress.message}</p><Progress value={scan.progress.done} max={scan.progress.total} label={today.progress} /></Card></div>}
@@ -154,11 +165,23 @@ function TodayContent({ client, boot, previewState, previewDecision }: {
           {state === "no_holdings" ? <EmptyState title={today.noHoldings} text={today.noHoldingsHelp} action={<Button variant="primary" onClick={() => navigate("holdings")}>{today.goHoldings}</Button>} /> :
             !pending && !data.uncertain.length && !data.lastScan ? <EmptyState title={today.neverScanned} text={today.neverScannedHelp(data.setup.scannableInstruments)} /> :
             empty ? <EmptyState display title={today.empty} text={today.checked(data.lastScan!.stats.instruments, data.lastScan!.stats.filings, data.lastScan!.stats.passages, data.lastScan!.finishedAt ? formatDateTime(data.lastScan!.finishedAt) : "—")} /> : null}
-          <DecisionGroups inbox={data} onOpen={open} onAct={(id, action, note) => { void actOn(id, action, note).catch(() => {}); }} onReopen={id => { void reopen(id).catch(() => {}); }} />
+          <DecisionGroups inbox={data} selectedId={selected} onOpen={open} onAct={(id, action, note) => { void actOn(id, action, note).catch(() => {}); }} onReopen={id => { void reopen(id).catch(() => {}); }} />
           {!!data.lastScan?.stats.skippedNoThesis && <p className="c-note">{today.skipped(data.lastScan.stats.skippedNoThesis)}</p>}
           <div className="p-today__refresh"><Button variant="text" icon="refresh-cw" onClick={() => { void inbox.refresh(); }}>{today.refresh}</Button></div>
         </>}
       </>}
     </section>
   </PageFrame>{overlay && drawer}</div>;
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!media) return;
+    const update = () => setReduced(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return reduced;
 }

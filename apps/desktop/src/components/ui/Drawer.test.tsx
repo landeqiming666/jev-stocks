@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { PageFrame } from "../../shell/PageFrame";
 import { Drawer } from "./Drawer";
 
@@ -58,4 +58,24 @@ it("drawer_push_does_not_trap", () => {
   fireEvent.keyDown(last, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(trigger);
+});
+
+it("drawer_ignores_child_animation_and_reports_exit_once", () => {
+  const onExited = vi.fn();
+  const view = render(<Drawer open overlay={false} titleId="closing-title" phase="closing" onClose={() => {}} onExited={onExited}>
+    <h2 id="closing-title">Closing title</h2><button>Child</button>
+  </Drawer>);
+  const drawer = screen.getByRole("dialog");
+  fireEvent.animationEnd(screen.getByRole("button"), { animationName: "ui-drawer-out" });
+  expect(onExited).not.toHaveBeenCalled();
+  for (let i = 0; i < 2; i++) {
+    // React's jsdom feature detection may choose the WebKit event name.
+    for (const name of ["animationend", "webkitAnimationEnd"]) {
+      const event = new Event(name, { bubbles: true });
+      Object.defineProperty(event, "animationName", { value: "ui-drawer-out" });
+      fireEvent(drawer, event);
+    }
+  }
+  expect(onExited).toHaveBeenCalledOnce();
+  view.unmount();
 });

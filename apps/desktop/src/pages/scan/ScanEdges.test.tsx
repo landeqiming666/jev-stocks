@@ -72,11 +72,12 @@ it("keyboard_row_enter_space_esc_close_restores_origin_in_strictmode", async () 
   await screen.findByRole("dialog");
   expect(document.activeElement?.id).toBe("scan-detail-title");
   fireEvent.keyDown(document, { key: "Escape" });
-  expect(screen.queryByRole("dialog")).toBeNull();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement).toBe(row);
   fireEvent.keyDown(row, { key: " " });
   await screen.findByRole("dialog");
   fireEvent.click(screen.getByRole("button", { name: "关闭扫描明细" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.activeElement).toBe(row);
 });
 

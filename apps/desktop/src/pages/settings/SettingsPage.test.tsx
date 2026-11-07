@@ -248,7 +248,7 @@ test("real_unconfigured_bootstrap_keeps_all_sections_despite_replay_and_focus_ha
   key = false; stored.secContactEmail = null;
   window.history.replaceState(null, "", "#/settings?state=test-ok&focusModal=test-key-do-not-use");
   await open();
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(6);
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(7);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.queryByText("日常运行可用")).toBeNull();
   expect(document.body.innerHTML).not.toContain("test-key-do-not-use");

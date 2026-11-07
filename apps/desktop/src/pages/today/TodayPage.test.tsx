@@ -101,6 +101,14 @@ test("today_unconfigured_offline_prevent_scan_and_refresh_uses_current_configura
   expect((screen.getByRole("button", { name: "立即扫描" }) as HTMLButtonElement).disabled).toBe(true);
   expect(fake.call.mock.calls.some(([method]) => method === "scan.start")).toBe(false);
 });
+test("today_unconfigured_has_one_actionable_configuration_notice", async () => {
+  const inbox = pendingInbox();
+  const boot = { ...readyBoot(), configured: { jevKey: false, secEmail: false } };
+  useAppStore.setState({ client: testClient(inbox).client, bootstrap: { status: "ready", value: boot, error: null } });
+  render(<TodayPage />);
+  await screen.findByRole("heading", { name: "今天有 3 件事需要你看一眼" });
+  expect(screen.getAllByText("请先填写 Jev 密钥和 SEC 联系邮箱。")).toHaveLength(1);
+});
 test("today_demo_unconfigured_keeps_three_pending_one_uncertain_and_evidence", async () => {
   const inbox = pendingInbox(); inbox.uncertain = inbox.uncertain.slice(0, 1);
   const fake = testClient(inbox), boot = { ...readyBoot(), demoDataLoaded: true, configured: { jevKey: false, secEmail: false } };

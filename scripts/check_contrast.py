@@ -56,7 +56,7 @@ PAIRS: List[Tuple[str, str, float, str]] = [
 ]
 
 _HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
-_ROOT_BLOCK = re.compile(r":root\s*\{(.*?)\}", re.S)
+_ROOT_BLOCK = re.compile(r":root(?:\[[^\]]+\])?\s*\{(.*?)\}", re.S)
 _DECL = re.compile(r"(--[\w\-]+)\s*:\s*([^;]+);")
 
 
@@ -96,21 +96,31 @@ def contrast(fg: str, bg: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
-def parse_tokens(css: str) -> Dict[str, str]:
-    """只读取第一个 :root 块里的十六进制颜色令牌（平台与市场覆盖不参与）。"""
-    m = _ROOT_BLOCK.search(css)
-    if not m:
+def parse_tokens(css: str, theme: str = "light") -> Dict[str, str]:
+    """Read base root colors, optionally overlaid by the dark theme block."""
+    roots = list(_ROOT_BLOCK.finditer(css))
+    if not roots:
         return {}
     tokens: Dict[str, str] = {}
-    for name, value in _DECL.findall(m.group(1)):
-        value = value.strip()
-        if _HEX.match(value):
-            tokens[name] = value
+    for name, value in _DECL.findall(roots[0].group(1)):
+        if _HEX.match(value.strip()):
+            tokens[name] = value.strip()
+    if theme == "dark":
+        dark = next((
+            item for item in roots[1:]
+            if re.match(r':root\s*\[data-theme\s*=\s*(["\'])dark\1\]\s*\{', item.group(0))
+        ), None)
+        if dark is None:
+            return {}
+        for name, value in _DECL.findall(dark.group(1)):
+            if _HEX.match(value.strip()):
+                tokens[name] = value.strip()
     return tokens
 
 
-def check(tokens_path: Path, pairs: Optional[Sequence[Tuple[str, str, float, str]]] = None) -> List[Result]:
-    tokens = parse_tokens(tokens_path.read_text(encoding="utf-8"))
+def check(tokens_path: Path, pairs: Optional[Sequence[Tuple[str, str, float, str]]] = None,
+          theme: str = "light") -> List[Result]:
+    tokens = parse_tokens(tokens_path.read_text(encoding="utf-8"), theme)
     results: List[Result] = []
     for fg, bg, minimum, note in (pairs if pairs is not None else PAIRS):
         missing = [t for t in (fg, bg) if t not in tokens]
@@ -129,6 +139,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--tokens", default=str(default))
     parser.add_argument("--list", action="store_true", help="只列出比值，不判定")
     parser.add_argument("--only-demo-pair", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--theme", choices=("light", "dark", "all"), default="light")
     args = parser.parse_args(argv)
 
     path = Path(args.tokens)
@@ -136,15 +147,22 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("[说明] 没有找到令牌文件 %s，跳过对比度检查" % path)
         return 0
     pairs = [("--muted", "--paper", 4.5, "demo")] if args.only_demo_pair else None
-    results = check(path, pairs)
+    themes = ("light", "dark") if args.theme == "all" else (args.theme,)
     failed = 0
-    for r in results:
-        ratio = "  n/a" if r.ratio is None else "%5.2f" % r.ratio
-        status = "OK  " if r.ok else "FAIL"
-        if not r.ok:
-            failed += 1
-        print("%s %s:1 (需要 %.1f) %s / %s  %s  %s" % (status, ratio, r.minimum, r.fg, r.bg, r.note, r.detail))
-    print("对比度检查完成: 共 %d 对, 不达标 %d" % (len(results), failed))
+    total = 0
+    for theme in themes:
+        results = check(path, pairs, theme)
+        theme_failed = 0
+        for r in results:
+            ratio = "  n/a" if r.ratio is None else "%5.2f" % r.ratio
+            status = "OK  " if r.ok else "FAIL"
+            if not r.ok:
+                theme_failed += 1
+            print("%s [%s] %s:1 (需要 %.1f) %s / %s  %s  %s" % (status, theme, ratio, r.minimum, r.fg, r.bg, r.note, r.detail))
+        print("对比度检查完成 [%s]: 共 %d 对, 不达标 %d" % (theme, len(results), theme_failed))
+        failed += theme_failed
+        total += len(results)
+    print("对比度检查完成: 共 %d 对, 不达标 %d" % (total, failed))
     return 0 if args.list or failed == 0 else 1
 
 

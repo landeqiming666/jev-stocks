@@ -1,7 +1,7 @@
 export const scan = {
   title: "扫描", start: "立即扫描", cancel: "取消扫描", cancelling: "正在等待扫描取消",
   lastScan: "上次扫描", lastFailed: "上次扫描失败", configRequired: "请先完成设置",
-  offline: "当前离线，扫描无法开始", runningConflict: "扫描正在进行。",
+  offline: "当前离线，扫描无法开始", runningConflict: "扫描正在进行。", closing: "正在关闭扫描明细。",
   loading: "正在加载扫描记录", loadFailed: "扫描记录加载失败。", refresh: "刷新", retry: "重试",
   empty: "还没有扫描记录", emptyHelp: "点“立即扫描”，系统会读取有逻辑的标的最近的披露。",
   budget: "今日预算", used: "今日已用", estimate: "估算", reset: "重置于",

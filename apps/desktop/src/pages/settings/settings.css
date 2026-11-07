@@ -4,6 +4,7 @@
 .p-settings__group { display: grid; gap: var(--space-3); }
 .p-settings__group h2 { font-size: var(--text-h2-size); line-height: var(--text-h2-lh); font-weight: 600; margin: 0; }
 .p-settings__group p { margin: 0; }
+.p-settings__appearance { display: grid; justify-items: start; gap: var(--space-2); }
 .p-settings__row .c-field { flex: 1; max-width: 580px; min-width: 0; }
 .p-settings__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .p-settings__help { color: var(--muted); font-size: var(--text-small-size); line-height: var(--text-small-lh); }

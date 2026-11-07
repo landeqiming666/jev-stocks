@@ -11,11 +11,12 @@ function Group({ title, children, id }: { title: string; children: ReactNode; id
   return <details className="c-group" onToggle={event => setOpen(event.currentTarget.open)}><summary className="c-group__summary" id={id}><Icon name="chevron-right" />{title}</summary>
     <div className="c-group__body" hidden={!open}>{children}</div></details>;
 }
-export function DecisionGroups({ inbox, onOpen, onAct, onReopen }: {
+export function DecisionGroups({ inbox, onOpen, onAct, onReopen, selectedId }: {
   inbox: Inbox; onOpen: (id: string) => void; onAct: (id: string, action: ActionType, note?: string) => void; onReopen: (id: string) => void;
+  selectedId?: string | null;
 }) {
   const items = sortDecisions(inbox.items);
-  const cards = (list: typeof items) => <div className="p-today__list">{list.map(item => <DecisionCard key={item.decisionId} item={item} onOpen={onOpen} onAct={onAct} />)}</div>;
+  const cards = (list: typeof items) => <div className="p-today__list">{list.map(item => <DecisionCard key={item.decisionId} item={item} selected={selectedId === item.decisionId} onOpen={onOpen} onAct={onAct} />)}</div>;
   return <>{cards(items.slice(0, VISIBLE_CARDS))}
     {items.length > VISIBLE_CARDS && <Group title={today.remaining(items.length - VISIBLE_CARDS)}>{cards(items.slice(VISIBLE_CARDS))}</Group>}
     {inbox.uncertain.length > 0 && <Group title={today.uncertain(inbox.uncertain.length)}>{cards(sortDecisions(inbox.uncertain))}</Group>}

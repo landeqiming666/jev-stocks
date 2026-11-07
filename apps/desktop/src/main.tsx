@@ -2,9 +2,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { Application } from "./app/Application";
+import { initializeTheme } from "./theme/controller";
 import { common } from "./i18n/zh-CN";
 import { feedbackRootOptions } from "./lib/errors";
-import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/layout.css";
 import "./styles/platform-macos.css";
@@ -16,6 +16,8 @@ if (!container) {
 }
 
 document.documentElement.dataset.platform ??= "macos";
+const disposeTheme = initializeTheme();
+import.meta.hot?.dispose(disposeTheme);
 createRoot(container, feedbackRootOptions).render(
   <StrictMode>
     <Application />

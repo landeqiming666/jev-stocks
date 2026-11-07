@@ -1,0 +1,16 @@
+[
+  {
+    "file": "today-evidence-dark.png",
+    "width": 2496,
+    "height": 1664,
+    "format": "PNG",
+    "sha256": "fa4d07b5e5a03f43316021776d693151f48eaf7b22efa4dc32e88b3d55e1cbdb"
+  },
+  {
+    "file": "today-evidence-light.png",
+    "width": 2496,
+    "height": 1664,
+    "format": "PNG",
+    "sha256": "ef341e86b6c505f140162dff51d9bee2503fdf59b567f2d41d9f017ddb70cea6"
+  }
+]

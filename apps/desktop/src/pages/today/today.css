@@ -13,6 +13,12 @@
 .p-today > .c-banner { margin-bottom: var(--space-4); }
 .p-today__refresh { margin-top: var(--space-4); }
 .p-today .c-decision__meta { overflow-wrap: anywhere; }
+.p-today .c-decision__head .c-market, .p-today .c-decision__head .c-verdict, .p-today .c-decision__head .c-prob { flex: none; }
+.p-today .c-decision__head .c-decision__title { flex: 1 1 180px; }
+.p-today .c-decision__thesis { line-height: 20px; }
+.p-today .c-drawer__meta .c-kv { grid-template-columns: max-content minmax(0, 1fr); }
+.p-today .c-drawer__sec .c-passage { line-height: 1.6; }
+.p-today .c-evidence-mark { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
 @container (max-width: 800px) {
   .p-page__head { align-items: flex-start; flex-wrap: wrap; }
   .p-page__actions { flex-wrap: wrap; }

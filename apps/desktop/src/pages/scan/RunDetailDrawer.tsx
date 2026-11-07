@@ -23,9 +23,10 @@ export function BatchRow({ batch, retrying, error, disabledReason, onRetry }: {
       disabledReason={disabledReason} onClick={() => { void onRetry(batch.batchId); }}>{scan.retry}</Button>}
   </li>;
 }
-export function RunDetailDrawer({ runId, overlay, detail, loading, error, retrying, reconciling, retryErrors, disabledReason, onClose, onRetryBatch, onRefresh }: {
+export function RunDetailDrawer({ runId, overlay, detail, loading, error, retrying, reconciling, retryErrors, disabledReason, phase = "open", onExited, sessionKey, onClose, onRetryBatch, onRefresh }: {
   runId: string | null; overlay: boolean; detail: RunDetail | null; loading: boolean; error: RpcError | null;
   retrying: string[]; reconciling: string[]; retryErrors: Record<string, RpcError>; disabledReason?: string;
+  phase?: "open" | "closing"; onExited?: () => void; sessionKey?: number;
   onClose: () => void; onRetryBatch: (batchId: string) => Promise<void>; onRefresh: () => Promise<void>;
 }) {
   const run = detail?.run;
@@ -42,7 +43,7 @@ export function RunDetailDrawer({ runId, overlay, detail, loading, error, retryi
     [scan.columns[9], duration(stats.durationMs)],
     [scan.batchSummary, summary ? `${scan.batches} ${number(summary.total)} · ${scan.statuses.succeeded} ${number(summary.succeeded)} · ${scan.statuses.failed} ${number(summary.failed)} · ${scan.pending} ${number(summary.pending)}` : "—"],
   ] : [];
-  return <Drawer open={Boolean(runId)} titleId="scan-detail-title" overlay={overlay} onClose={onClose}>
+  return <Drawer open={Boolean(runId)} titleId="scan-detail-title" overlay={overlay} phase={phase} onExited={onExited} sessionKey={sessionKey} onClose={onClose}>
     <header className="c-drawer__head"><h2 id="scan-detail-title" className="c-drawer__title u-grow" tabIndex={-1}>{scan.details}</h2>
       {run && <StatusTag tone={tone[run.status]}>{scan.statuses[run.status]}</StatusTag>}
       <Button variant="icon" icon="x" aria-label={scan.close} onClick={onClose} />
@@ -57,7 +58,7 @@ export function RunDetailDrawer({ runId, overlay, detail, loading, error, retryi
         <section className="c-drawer__sec"><h3>{scan.listedBatches} ({number(detail.batches.length)})</h3>
           {!detail.batches.length ? <p className="u-muted">{scan.noBatches}</p> : <ul className="p-stack">
             {detail.batches.map(batch => <BatchRow key={batch.batchId} batch={batch} retrying={retrying.includes(batch.batchId)}
-              error={retryErrors[batch.batchId]} disabledReason={disabledReason || (reconciling.includes(batch.batchId) ? scan.reconciling : undefined)} onRetry={onRetryBatch} />)}
+              error={retryErrors[batch.batchId]} disabledReason={phase === "closing" ? scan.closing : disabledReason || (reconciling.includes(batch.batchId) ? scan.reconciling : undefined)} onRetry={onRetryBatch} />)}
           </ul>}
         </section>
       </>}

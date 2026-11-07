@@ -90,9 +90,10 @@
     var inbox = applyActed(res('inbox.list', invName));
     var extra = [];
     if (id === 'scan_failed') {
-      extra.push(ui.banner('danger', inbox.lastScan.error.message, { actions: ui.button('重试', { variant: 'secondary', small: true, action: 'scan-start' }) }));
+      extra.push(ui.banner('danger', inbox.lastScan.error.message, { actions: ui.button('重试', { variant: 'secondary', action: 'scan-start' }) }));
     }
-    var c = { inbox: inbox, loading: id === 'loading', openMenu: P.runtime.openMenu, openUncertain: P.runtime.openUncertain };
+    var selected = o.drawer && ex('decision.get', o.drawer).result;
+    var c = { inbox: inbox, selectedId: selected ? selected.decisionId : null, loading: id === 'loading', openMenu: P.runtime.openMenu, openUncertain: P.runtime.openUncertain };
     if (id === 'scanning') {
       var np = window.MOCK.notifications['scan.progress'];
       c.scanning = true; c.progress = { done: np.done, total: np.total, message: np.message };
@@ -104,7 +105,7 @@
       drawer = e.error ? pages.drawerError(e.error) : pages.drawer(e.result);
     }
     return {
-      route: 'today', boot: boot, status: inbox.dataStatus, main: pages.today(c), drawer: drawer, banners: bootBanners(boot, extra),
+      route: 'today', inboxAsOf: inbox.asOf, boot: boot, status: inbox.dataStatus, main: pages.today(c), drawer: drawer, banners: bootBanners(boot, extra),
       dataAsOf: asOf(), lastScanAt: id === 'scan_failed' ? res('scan.history', 'default').items[0].finishedAt : (inbox.lastScan ? inbox.lastScan.finishedAt : null), engineState: id === 'engine_fallback' ? 'degraded' : null,
       scanning: id === 'scanning' ? '扫描中 ' + window.MOCK.notifications['scan.progress'].done + ' / ' + window.MOCK.notifications['scan.progress'].total : null
     };

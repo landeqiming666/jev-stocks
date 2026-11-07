@@ -1,6 +1,11 @@
 export const settings = {
   title: "设置", refresh: "刷新设置", retry: "重试", saved: "已保存", save: "保存", cancel: "取消",
   sections: ["密钥与联系方式", "语义引擎", "预算", "隐私与外联", "演示数据", "关于"],
+  appearance: {
+    title: "外观", label: "主题", system: "跟随系统", light: "浅色", dark: "深色",
+    hint: "仅调整界面外观，不影响投资逻辑与扫描设置。",
+    sessionOnly: "当前外观仅在本次使用中生效。",
+  },
   key: "Jev 密钥", keyHelp: "密钥存放在系统钥匙串里，保存后只显示“已保存”。",
   keyPlaceholder: "粘贴你的 Jev 密钥", saveKey: "保存密钥", replace: "替换", clear: "清除",
   invalidKey: "密钥不能为空、含空白或超过 512 字符。", clearKey: "清除 Jev 密钥",

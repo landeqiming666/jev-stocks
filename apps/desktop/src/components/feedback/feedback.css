@@ -7,6 +7,10 @@
   gap: var(--space-3); max-width: calc(100vw - var(--space-5) * 2);
   z-index: var(--z-toast);
 }
+body:has(.c-drawer) .c-feedback-toasts {
+  right: calc(var(--drawer-w) + var(--space-5));
+  max-width: calc(100vw - var(--drawer-w) - var(--nav-w) - var(--space-5) * 2);
+}
 .c-feedback-toasts .c-toast__text {
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden; overflow-wrap: anywhere;

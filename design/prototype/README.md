@@ -88,3 +88,9 @@ data/mock.js          契约示例数据（纯 JSON，由 scripts/gen_proto_mock
 2. 新增页面状态：在 `js/states.js` 的 `STATES` 里登记，并保证引用的契约示例存在。
 3. 新增契约示例：改 `contracts/`，再运行 `scripts/gen_proto_mock.py` 重新生成 `data/mock.js`。**过渡期**：`contracts/` 和这个脚本要等工作包 C-06 才有；在那之前改 `.kiro/notes/author/examples.py`，然后在该目录运行 `python3 build_mock.py`（见 [docs/wp/HANDOFF.md](../../docs/wp/HANDOFF.md) 第 5 节）。
 4. 运行 `python3 scripts/check_proto.py`，用浏览器过一遍 `index.html` 的每个状态。
+
+## UI-R01 外观修订
+
+2026-11-07：原型与真实React界面同批更新共用样式、导航选中、卡片按钮层级和证据阅读顺序，保留49种状态。默认通过同一 `theme-init.js` 读取系统/浅色/深色偏好；设置页可切换外观。令牌包含完整dark override，`--theme all` 检查两主题。
+
+专项入口为 `apps/desktop/e2e/ui-refresh/playwright.config.ts`，16组原型对比仍使用1%阈值；旧Today临时HTML替换为受版本控制的fixture。具体要求见 [UI-R01工作包](../../docs/wp/batches/UI-R01-visual-refresh.md)。

@@ -1,0 +1,26 @@
+[
+  {
+    "theme": "light",
+    "ok": true,
+    "files": [
+      "today-evidence-light.png"
+    ],
+    "model": "grok-imagine-image-quality",
+    "provider": "https://www.codeok.cc/v1",
+    "usage": {
+      "cost_in_usd_ticks": 600000000
+    }
+  },
+  {
+    "theme": "dark",
+    "ok": true,
+    "files": [
+      "today-evidence-dark.png"
+    ],
+    "model": "grok-imagine-image-quality",
+    "provider": "https://www.codeok.cc/v1",
+    "usage": {
+      "cost_in_usd_ticks": 600000000
+    }
+  }
+]

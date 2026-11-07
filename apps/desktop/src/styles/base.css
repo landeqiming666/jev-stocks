@@ -1,6 +1,7 @@
 /* 重置、排版、焦点环。 */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
+html { background: var(--paper); color-scheme: light; }
 body {
   background: var(--paper);
   color: var(--ink);
