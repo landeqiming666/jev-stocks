@@ -163,7 +163,7 @@ def smoke(python: Path, resources: Path, expected_platform: str = "macos") -> di
             for name in ("SYSTEMROOT", "WINDIR"):
                 if name in os.environ:
                     env[name] = os.environ[name]
-        command = [str(python), "-I", "-m", "sentinel", "--data-dir", str(temporary / "data"),
+        command = [str(python), "-I", "-B", "-m", "sentinel", "--data-dir", str(temporary / "data"),
                    "--resource-dir", str(resources), "--parent-pid", str(os.getpid())]
         stderr_path = temporary / "stderr.log"
         try:
@@ -214,7 +214,13 @@ def smoke_desktop(bundle: Path) -> dict:
                             sleep(3)
                             if process.poll() is None:
                                 logfile.seek(0)
-                                if b"app.start_failed" not in logfile.read():
+                                core_log = data / "logs" / "core.jsonl"
+                                startup_error = core_log.is_file() and b"app.start_failed" in core_log.read_bytes()
+                                rows = subprocess.check_output(["/bin/ps", "-axo", "pid=,ppid=,comm="], text=True)
+                                children = (row.split(maxsplit=2) for row in rows.splitlines())
+                                python_running = any(len(parts) == 3 and parts[1] == str(process.pid)
+                                                     and parts[2].endswith("/python3.12") for parts in children)
+                                if not startup_error and python_running and b"app.start_failed" not in logfile.read():
                                     return {"native_launcher": "opened", "embedded_database_created": True}
                             break
                         sleep(0.25)

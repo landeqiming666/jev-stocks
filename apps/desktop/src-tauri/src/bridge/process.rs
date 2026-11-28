@@ -79,7 +79,7 @@ impl CoreConfig {
                     .into_os_string()
                     .into_string()
                     .map_err(|_| BridgeError::new(BridgeErrorCode::SpawnFailed))?;
-                vec![executable, "-I".into(), "-m".into(), "sentinel".into()]
+                vec![executable, "-I".into(), "-B".into(), "-m".into(), "sentinel".into()]
             }
             Err(_) => parse_core_command(DEFAULT_CORE_CMD)?,
         };

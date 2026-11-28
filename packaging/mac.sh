@@ -87,6 +87,7 @@ done < <(/usr/bin/find "$resources/python" -type f -print0)
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --deep --strict "$app"
 python3 "$pack/packaging/smoke_bundle.py" "$app"
+/usr/bin/codesign --verify --deep --strict "$app"
 
 /bin/mv -- "$app" "$output/Sentinel.app"
 say "已生成：$output/Sentinel.app"
