@@ -51,7 +51,6 @@ pub struct CoreConfig {
 }
 impl CoreConfig {
     pub fn from_app<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Result<Self, BridgeError> {
-        let cmd = std::env::var("SENTINEL_CORE_CMD").unwrap_or_else(|_| DEFAULT_CORE_CMD.into());
         let development_root = if cfg!(debug_assertions) {
             Some(development_repository_root()?)
         } else {
@@ -69,9 +68,24 @@ impl CoreConfig {
                 .resource_dir()
                 .map_err(|_| BridgeError::new(BridgeErrorCode::SpawnFailed))?,
         };
+        let argv = match std::env::var("SENTINEL_CORE_CMD") {
+            Ok(cmd) => parse_core_command(&cmd)?,
+            Err(_) if cfg!(target_os = "macos") && !cfg!(debug_assertions) => {
+                let python = resource_dir.join("python/bin/python3.12");
+                if !python.is_file() {
+                    return Err(BridgeError::new(BridgeErrorCode::SpawnFailed));
+                }
+                let executable = python
+                    .into_os_string()
+                    .into_string()
+                    .map_err(|_| BridgeError::new(BridgeErrorCode::SpawnFailed))?;
+                vec![executable, "-I".into(), "-m".into(), "sentinel".into()]
+            }
+            Err(_) => parse_core_command(DEFAULT_CORE_CMD)?,
+        };
         let working_dir = development_root.unwrap_or_else(|| resource_dir.clone());
         Ok(Self {
-            argv: parse_core_command(&cmd)?,
+            argv,
             working_dir,
             data_dir,
             resource_dir,

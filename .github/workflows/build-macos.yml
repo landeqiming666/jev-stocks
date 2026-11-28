@@ -1,0 +1,40 @@
+name: Build Apple Silicon desktop app
+
+on:
+  push:
+    branches: [codex/macos-app-build]
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/desktop/package.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+      - name: Build and verify the bundled offline core
+        shell: bash
+        env:
+          SENTINEL_MAC_SOURCE_DIR: ${{ github.workspace }}
+        run: bash packaging/mac.sh build
+      - name: Preserve the app bundle's executable bits and symlinks
+        shell: bash
+        run: /usr/bin/ditto -c -k --keepParent 'Mac应用/Sentinel.app' "$RUNNER_TEMP/Sentinel-macOS-arm64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sentinel-macOS-arm64
+          path: ${{ runner.temp }}/Sentinel-macOS-arm64.zip
+          if-no-files-found: error
+          retention-days: 7
