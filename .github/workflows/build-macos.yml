@@ -38,3 +38,6 @@ jobs:
           path: ${{ runner.temp }}/Sentinel-macOS-arm64.zip
           if-no-files-found: error
           retention-days: 7
+      - name: Launch the signed desktop bundle and observe its embedded core
+        shell: bash
+        run: python3 packaging/smoke_bundle.py --desktop 'Mac应用/Sentinel.app'

@@ -17,6 +17,7 @@ import duckdb
 from sentinel.clock import parse_iso, to_iso
 from sentinel.errors import InternalError, SourceError, UserError
 from sentinel.logging_setup import get_logger, log_event
+from sentinel.resource_paths import default_resource_dir
 from sentinel.storage import Database
 
 from .models import ImportStats, Instrument, SearchHit, TickerRow
@@ -92,11 +93,7 @@ class InstrumentRepository:
         self._db = db
         if resource_dir is not None and alias_path is not None:
             raise InternalError(detail="choose resource_dir or alias_path")
-        directory = (
-            resource_dir
-            if resource_dir is not None
-            else Path(__file__).resolve().parents[4] / "resources"
-        )
+        directory = resource_dir if resource_dir is not None else default_resource_dir()
         self._alias_path = (
             alias_path if alias_path is not None else directory / "aliases" / "us_zh.json"
         )

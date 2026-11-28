@@ -167,7 +167,7 @@ def build_container(
     http = http_client if http_client is not None else HttpClient(cache_dir=data_dir / "cache")
     email_provider = lambda: settings.get().sec_contact_email  # noqa: E731
 
-    instruments_repo = InstrumentRepository(db)
+    instruments_repo = InstrumentRepository(db, resource_dir=args.resource_dir)
     instruments = InstrumentService(
         instruments_repo, SecTickerSource(http, email_provider=email_provider), clock.now
     )

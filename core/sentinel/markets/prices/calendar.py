@@ -11,7 +11,9 @@ from types import MappingProxyType
 from zoneinfo import ZoneInfo
 
 EASTERN = ZoneInfo("America/New_York")
-CALENDAR_PATH = Path(__file__).resolve().parents[4] / "resources/calendars/us.json"
+from sentinel.resource_paths import default_resource_dir
+
+CALENDAR_PATH = default_resource_dir() / "calendars" / "us.json"
 _logger = logging.getLogger(__name__)
 
 

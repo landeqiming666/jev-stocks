@@ -7,12 +7,13 @@ import argparse
 import json
 import os
 from pathlib import Path
+import plistlib
 from queue import Empty, Queue
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
-from time import monotonic
+from time import monotonic, sleep
 from typing import BinaryIO
 
 
@@ -190,17 +191,59 @@ def smoke(python: Path, resources: Path, expected_platform: str = "macos") -> di
     return result
 
 
+def smoke_desktop(bundle: Path) -> dict:
+    with (bundle / "Contents" / "Info.plist").open("rb") as stream:
+        executable = plistlib.load(stream)["CFBundleExecutable"]
+    binary = bundle / "Contents" / "MacOS" / executable
+    with TemporaryDirectory(prefix="sentinel desktop ") as work:
+        temporary = Path(work)
+        data = temporary / "data"
+        home = temporary / "home"
+        home.mkdir()
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(home), "TMPDIR": str(temporary),
+               "SENTINEL_OFFLINE": "1", "SENTINEL_DATA_DIR": str(data),
+               "PYTHON_KEYRING_BACKEND": "keyring.backends.null.Keyring"}
+        with (temporary / "desktop.log").open("w+b") as logfile:
+            with subprocess.Popen([str(binary)], cwd=temporary, env=env, stdout=logfile,
+                                  stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL) as process:
+                try:
+                    deadline = monotonic() + STARTUP_SECONDS
+                    while monotonic() < deadline and process.poll() is None:
+                        database = data / "sentinel.duckdb"
+                        if database.is_file() and database.stat().st_size > 0:
+                            sleep(3)
+                            if process.poll() is None:
+                                logfile.seek(0)
+                                if b"app.start_failed" not in logfile.read():
+                                    return {"native_launcher": "opened", "embedded_database_created": True}
+                            break
+                        sleep(0.25)
+                    logfile.seek(0)
+                    tail = logfile.read()[-2000:].decode("utf-8", errors="replace").strip()
+                    raise SmokeFailure(f"desktop launch did not establish its embedded core: {tail}")
+                finally:
+                    if process.poll() is None:
+                        process.terminate()
+                        try:
+                            process.wait(timeout=SHUTDOWN_SECONDS)
+                        except subprocess.TimeoutExpired:
+                            process.kill()
+                            process.wait(timeout=SHUTDOWN_SECONDS)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bundle", type=Path, help="path to Sentinel.app")
-    bundle = parser.parse_args().bundle.resolve()
+    parser.add_argument("--desktop", action="store_true", help="launch the native executable instead")
+    args = parser.parse_args()
+    bundle = args.bundle.resolve()
     if sys.platform != "darwin":
         parser.error("native bundle verification must run on macOS")
     if bundle.suffix != ".app" or not (bundle / "Contents" / "Info.plist").is_file():
         parser.error(f"not a macOS .app bundle: {bundle}")
     resources = bundle / "Contents" / "Resources"
     try:
-        result = smoke(resources / "python" / "bin" / "python3.12", resources)
+        result = smoke_desktop(bundle) if args.desktop else smoke(resources / "python" / "bin" / "python3.12", resources)
     except (SmokeFailure, OSError, KeyError, TypeError) as error:
         print(f"Offline bundled core check failed: {error}", file=sys.stderr)
         return 1

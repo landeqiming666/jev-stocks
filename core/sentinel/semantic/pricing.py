@@ -3,10 +3,12 @@ import tomllib
 from decimal import ROUND_HALF_UP, Context, Decimal, InvalidOperation, localcontext
 from pathlib import Path
 
+from sentinel.resource_paths import default_resource_dir
+
 from .base import validate_count
 
 PriceTable = dict[str, Decimal]
-DEFAULT_PRICING_PATH = Path(__file__).resolve().parents[3] / "resources" / "pricing.toml"
+DEFAULT_PRICING_PATH = default_resource_dir() / "pricing.toml"
 _MODEL_ID = re.compile(r"jev-(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 _DECIMAL_TEXT = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
